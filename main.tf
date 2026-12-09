@@ -7,5 +7,15 @@ resource "azurerm_data_protection_backup_instance_data_lake_storage" "data_prote
   name                               = each.value.name
   storage_account_id                 = each.value.storage_account_id
   storage_container_names            = each.value.storage_container_names
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
