@@ -41,11 +41,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_protection_backup_instance_data_lake_storages : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_protection_backup_instance_data_lake_storages : (
         alltrue([for x in v.storage_container_names : (length(x) >= 3 && length(x) <= 63) && (can(regex("^[0-9a-z][0-9a-z-]*$", x)))])
       )
     ])
     error_message = "all of: must be between 3 and 63 characters; only lowercase alphanumeric characters and hyphens are allowed, and the value must not start with a hyphen"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
